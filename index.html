@@ -69,6 +69,11 @@ nav .fabc b{font-size:30px;color:#fff;line-height:1}
 .pic{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:8px}
 .bub{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14px;line-height:1.4}
 .bub.u{background:var(--pr);color:#fff;margin-left:auto}.bub.a{background:var(--soft)}
+body.navtop nav{top:0;bottom:auto;align-items:center;border-top:0;border-bottom:1px solid var(--bd);padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px}
+body.navtop nav .fabc{flex:0 0 46px;height:46px;margin:0 6px;border-width:3px}
+body.navtop nav .fabc b{font-size:26px}
+body.navtop main{padding-top:84px;padding-bottom:40px}
+body.navtop .fab{left:16px;right:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 a.btn{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px;background:var(--pr);color:#fff;font-weight:600}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;background:#fff;border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1;border:0;background:none;color:var(--mu);font-size:12px;padding:6px}nav button.on{color:var(--pr);font-weight:700}
@@ -176,7 +181,7 @@ function health(){
  return h+'</section>';
 }
 function targets(){
- return `<h1>Your targets</h1>${accCard()}${nameCard()}${aiCard()}${snapsRow()}<section class="card"><div class="g3"><label class="f">Protein (g)<input id="tp" type="number" min="0" inputmode="numeric" value="${S.tp}"></label><label class="f">Carbs (g)<input id="tc" type="number" min="0" inputmode="numeric" value="${S.tc}"></label><label class="f">Calories<input id="tk" type="number" min="0" inputmode="numeric" value="${S.tk}"></label></div>
+ return `<h1>Your targets</h1>${accCard()}${nameCard()}${aiCard()}${snapsRow()}${layoutCard()}<section class="card"><div class="g3"><label class="f">Protein (g)<input id="tp" type="number" min="0" inputmode="numeric" value="${S.tp}"></label><label class="f">Carbs (g)<input id="tc" type="number" min="0" inputmode="numeric" value="${S.tc}"></label><label class="f">Calories<input id="tk" type="number" min="0" inputmode="numeric" value="${S.tk}"></label></div>
  <div class="g2"><label class="f">Water goal (ml)<input id="twg" type="number" min="0" inputmode="numeric" value="${S.wg||2500}"></label><label class="f">Steps goal<input id="tsg" type="number" min="0" inputmode="numeric" value="${S.sg||8000}"></label></div><div class="g2"><label class="f">Workout goal (cal)<input id="twk" type="number" min="0" inputmode="numeric" value="${S.wk||280}"></label><label class="f">Fibre goal (g)<input id="tfb" type="number" min="0" inputmode="numeric" value="${S.fb||30}"></label></div><label class="f">Food preference<select id="diet"><option value="v">Vegetarian</option><option value="e">Vegetarian + eggs</option><option value="n">Non-vegetarian</option></select></label>
  <label class="f">Notes for AI suggestions (optional)<input id="pref" value="${esc(S.pref)}" placeholder="e.g. no dairy, quick, high fibre"></label>
  <small>Targets split across the day: Breakfast 25% · Lunch 30% · Snacks 15% · Dinner 30%. Fruits and custom foods count toward the daily total.</small></section>
@@ -186,6 +191,7 @@ function render(){
  {const fab=['home','diet','report','targets','meal','health','snaps'].includes(P)?'<button class="fab" data-a="chat" aria-label="Ask AI">✨</button>':'';A.innerHTML=fab+({home,meal,health,targets,report,diet:dietPage,snaps:snapsPage,chat:chatPage,login,boot:()=>'<p class="mu" style="margin-top:40px;text-align:center">Loading…</p>'})[P]()}
  $('#sheetRoot').innerHTML=sheetHTML();
  $('#nav').style.display=(P==='login'||P==='boot')?'none':'';
+ document.body.classList.toggle('navtop',navMode()==='top');
  if(P==='targets')$('#diet').value=S.diet;
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===(['meal','health','snaps','chat'].includes(P)?'home':P)));
 }
@@ -548,6 +554,16 @@ const micB=t=>{const on=!!(VOICE&&VOICET===t);return `<button class="ic${on?' re
 const voiceNote=t=>(VOICE&&VOICET===t?'<small style="margin-top:6px">Listening… tap ■ when you finish.</small>':'')+(SRC()?'':'<small style="margin-top:6px">Voice input isn’t supported in this browser. Try the 🎤 key on your keyboard.</small>')+(VOICEMSG&&VOICET===t&&!SRC()===false?`<small style="margin-top:6px;color:var(--tx)">${esc(VOICEMSG)}</small>`:'');
 function snapCard(){const on=canSnap();
  return `<section class="card"><h2>Snap your food</h2><small>Take or choose a photo of this meal and AI adds the foods.</small><div class="g2" style="margin-top:8px"><button class="p" data-a="msnap" data-g="0" ${on?'':'disabled'}>📷 Camera</button><button data-a="msnap" data-g="1" ${on?'':'disabled'}>🖼 Gallery</button></div>${on?'':'<small style="margin-top:6px">Connect AI on the Profile tab to turn this on.</small>'}</section>`}
+const onNetlify=()=>/\.netlify\.app$/i.test(location.hostname);
+const navMode=()=>{try{const v=localStorage.getItem('nt2nav');if(v==='top'||v==='bottom')return v}catch(e){}return onNetlify()?'top':'bottom'};
+function layoutCard(){let auto=false;try{auto=localStorage.getItem('nt2navauto')==='1'}catch(e){}
+ return `<section class="card"><h2>Layout</h2><label class="f" style="margin:0">Tab bar position<select id="navpos"><option value="bottom" ${navMode()==='bottom'?'selected':''}>Bottom</option><option value="top" ${navMode()==='top'?'selected':''}>Top</option></select></label><small style="margin-top:6px">${auto?'Moved to the top automatically because something (such as a “Powered by Netlify” badge) was covering the bottom bar.':onNetlify()&&!localStorage.getItem('nt2nav')?'On netlify.app sites the bar starts at the top, because the “Powered by Netlify” badge covers the bottom corner. You can switch it back here.':'Choose Top if anything covers the bottom bar on your phone.'}</small></section>`}
+function autoNav(){
+ try{if(localStorage.getItem('nt2nav'))return}catch(e){return}
+ const nav=$('#nav');if(!nav||nav.style.display==='none'||SHEET||!document.elementFromPoint)return;
+ for(const b of [...nav.querySelectorAll('button')].slice(-2)){const r=b.getBoundingClientRect();if(!r.width||!r.height)continue;
+  const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  if(el&&!el.closest('#nav')){try{localStorage.setItem('nt2nav','top');localStorage.setItem('nt2navauto','1')}catch(e){}render();return}}}
 let DSC='',DSCMSG='',DSCS='',AIW={},AIWS='';
 const aiErr=e=>{if(e&&e.code==='badkey')return 'Your AI key was rejected. Check it on the Profile tab.';
  if(e&&e.code==='limit')return 'The AI service is rate limiting requests or your usage limit was reached. Try again later.';
@@ -668,6 +684,7 @@ document.addEventListener('change',e=>{
  else if(id==='twk')S.wk=Math.max(0,+t.value||0);
  else if(id==='tfb')S.fb=Math.max(0,+t.value||0);
  else if(id==='snapIn'||id==='snapG'){handleFile(t.files&&t.files[0]);t.value='';return}
+ else if(id==='navpos'){try{localStorage.setItem('nt2nav',t.value);localStorage.removeItem('nt2navauto')}catch(e){}}
  else if(id==='vlang'){try{localStorage.setItem('nt2lang',t.value)}catch(e){}}
  else if(id==='snm'&&SNAP)SNAP.meal=t.value;
  else if(id==='snc'&&SNAP)SNAP.eaten=t.checked;
@@ -698,4 +715,6 @@ async function account(){
 (async()=>{try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample)render()}}catch(e){}})();
 (async()=>{try{if(window.claude&&claude.use)await account()}catch(e){}})();
 if(!(window.claude&&claude.use)&&SBON()&&P==='boot')sbBoot();
+[1500,5000,12000].forEach(ms=>setTimeout(autoNav,ms));
+addEventListener('resize',()=>setTimeout(autoNav,300));
 </script></body></html>
